@@ -2,35 +2,38 @@ const { pool } = require("../utils/connection");
 
 const SupplierModel = {
 
-  // READ: Get all suppliers
+  // READ - Get 50 suppliers
   getAll: async () => {
     const result = await pool.query(`
-      SELECT supplier_id AS id,
-             supplier_name,
-             contact_person,
-             email,
-             phone,
-             address,
-             status,
-             created_at
+      SELECT
+        supplier_id AS id,
+        supplier_name,
+        contact_person,
+        email,
+        phone,
+        address,
+        status,
+        created_at
       FROM suppliers
       ORDER BY supplier_id DESC
+      LIMIT 50
     `);
 
     return result.rows;
   },
 
-  // READ: Get supplier by ID
+  // READ - Get supplier by ID
   getById: async (id) => {
     const result = await pool.query(`
-      SELECT supplier_id AS id,
-             supplier_name,
-             contact_person,
-             email,
-             phone,
-             address,
-             status,
-             created_at
+      SELECT
+        supplier_id AS id,
+        supplier_name,
+        contact_person,
+        email,
+        phone,
+        address,
+        status,
+        created_at
       FROM suppliers
       WHERE supplier_id = $1
     `, [id]);
@@ -38,7 +41,7 @@ const SupplierModel = {
     return result.rows[0];
   },
 
-  // CREATE: Add new supplier
+  // CREATE - Add supplier
   create: async (data) => {
     const {
       supplier_name,
@@ -60,14 +63,15 @@ const SupplierModel = {
         status
       )
       VALUES ($1, $2, $3, $4, $5, $6)
-      RETURNING supplier_id AS id,
-                supplier_name,
-                contact_person,
-                email,
-                phone,
-                address,
-                status,
-                created_at
+      RETURNING
+        supplier_id AS id,
+        supplier_name,
+        contact_person,
+        email,
+        phone,
+        address,
+        status,
+        created_at
     `, [
       supplier_name,
       contact_person || null,
@@ -80,7 +84,7 @@ const SupplierModel = {
     return result.rows[0];
   },
 
-  // UPDATE: Edit supplier
+  // UPDATE - Edit supplier
   update: async (id, data) => {
     const {
       supplier_name,
@@ -113,7 +117,7 @@ const SupplierModel = {
     return result.rowCount;
   },
 
-  // DELETE: Remove supplier
+  // DELETE - Remove supplier
   delete: async (id) => {
     const result = await pool.query(`
       DELETE FROM suppliers
@@ -121,7 +125,8 @@ const SupplierModel = {
     `, [id]);
 
     return result.rowCount;
-  },
+  }
+
 };
 
 module.exports = SupplierModel;
