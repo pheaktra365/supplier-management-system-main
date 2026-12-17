@@ -15,6 +15,6 @@ Overview aggregates the whole table. Directory, search, filters and CSV export c
 ## Deploy a demo on Render
 
 1. Copy the updated source into a branch of your original Git repository. Keep your local .env.local private. Check git status and git diff --cached before committing. Push the branch containing render.yaml.
-2. On https://dashboard.render.com choose New → Blueprint. Connect the repository and select that branch. Review the web and PostgreSQL services. Supply ADMIN_PASSWORD as a secret. Check pricing and the availability of both free plans before applying.
+2. On https://dashboard.render.com choose New → Blueprint. Connect the repository and select that branch. Review the web and PostgreSQL services. Render generates ADMIN_PASSWORD. After deployment, open the web service's Environment page to reveal it privately. Sign in as admin. Automatic web deploys are disabled. Deploy reviewed changes manually. Check pricing and the availability of both free plans before applying.
 3. The service uses the database internal URL, a secure cookie and Render's HTTPS proxy. Verify /health returns OK and the root opens sign-in. Test with fictional data. The hosted database starts empty. Free Render Postgres expires after 30 days. Back up before expiry. See https://render.com/docs/free .
 4. This is a single-admin demo. For long-term use choose durable database hosting, backups and a least-privileged database account. Never expose your laptop database port to the internet.
