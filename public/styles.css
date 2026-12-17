@@ -272,3 +272,25 @@ body.modal-open { overflow: hidden; }
   .form-grid { grid-template-columns: 1fr; }
   .field-full { grid-column: auto; }
 }
+
+[hidden]{display:none!important}
+.sign{min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#e7e3ff,transparent 70%),#f6f7fb;padding:18px}
+.sign main,.panel{background:white;border-radius:20px;border:1px solid var(--line);padding:30px}
+.sign main{width:min(420px,100%);box-shadow:0 24px 70px #35257e14}
+.sign h1{margin:38px 0 4px;font-size:32px}
+.sign label,.sign input{display:block;width:100%;margin-top:10px}
+.sign label{margin-top:22px;font-weight:600}
+.sign input{padding:13px;border:1px solid #d7daea;border-radius:9px}
+.sign button{width:100%;margin-top:22px}
+.sign [role=alert]{color:#ad3145}
+#summary{display:grid;grid-template-columns:2fr 3fr;gap:18px}
+.panel{min-width:0;padding:24px}
+.panel h2{margin:0 0 22px;font-size:18px}
+.panel a,#logout{color:var(--purple-dark);font-weight:700}
+#logout{background:white;padding:9px;border:1px solid var(--line);border-radius:8px}
+.big{font-size:32px;font-weight:700}
+progress{width:100%;accent-color:var(--purple);margin-top:12px}
+.panel p{margin:15px 0 38px;color:#616980}
+#latest div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
+#latest span{color:#5a6380}
+@media(max-width:780px){#summary{grid-template-columns:1fr}}

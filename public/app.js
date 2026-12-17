@@ -45,16 +45,6 @@ function visibleSuppliers() {
   });
 }
 
-function renderStats() {
-  const active = suppliers.filter((supplier) => supplier.status === "Active").length;
-  const withEmail = suppliers.filter((supplier) => supplier.email).length;
-  document.querySelector("#total-count").textContent = suppliers.length;
-  document.querySelector("#active-count").textContent = active;
-  document.querySelector("#inactive-count").textContent = suppliers.length - active;
-  document.querySelector("#contact-count").textContent = withEmail;
-  document.querySelector("#nav-count").textContent = suppliers.length;
-}
-
 function renderSuppliers() {
   const visible = visibleSuppliers();
   const hasSuppliers = suppliers.length > 0;
@@ -87,14 +77,15 @@ function renderSuppliers() {
   document.querySelector("#table-summary").textContent = visible.length
     ? `Showing ${visible.length} of ${suppliers.length} supplier${suppliers.length === 1 ? "" : "s"}`
     : "No suppliers to show";
-  renderStats();
+
 }
 
 async function request(url, options = {}) {
   const response = await fetch(url, {
     ...options,
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers: { "X-SupplyDesk":"1", "Content-Type": "application/json", ...options.headers },
   });
+  if(response.status === 401) location.replace("/login.html");
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || payload.success === false) {
     throw new Error(payload.message || `Request failed (${response.status})`);
@@ -106,13 +97,14 @@ async function loadSuppliers() {
   loadingState.hidden = false;
   emptyState.hidden = true;
   try {
-    const payload = await request(API_URL);
+    const [payload,overview] = await Promise.all([request(API_URL),request("/api/overview")]);
     suppliers = Array.isArray(payload.data) ? payload.data : [];
     renderSuppliers();
+    dashboard(overview);
   } catch (error) {
     loadingState.hidden = true;
     suppliers = [];
-    renderStats();
+  
     showToast(error.message || "Unable to load suppliers.", "error");
     document.querySelector("#empty-title").textContent = "Couldn't load suppliers";
     document.querySelector("#empty-copy").textContent = error.message || "Check your connection and try again.";
@@ -203,8 +195,7 @@ rowsElement.addEventListener("click", async (event) => {
     if (!window.confirm(`Delete ${supplier.supplier_name}? This can't be undone.`)) return;
     try {
       await request(`${API_URL}/${encodeURIComponent(supplier.id)}`, { method: "DELETE" });
-      suppliers = suppliers.filter((item) => String(item.id) !== String(supplier.id));
-      renderSuppliers();
+      await loadSuppliers();
       showToast("Supplier deleted.");
     } catch (error) {
       showToast(error.message || "Unable to delete supplier.", "error");
@@ -290,4 +281,42 @@ document.querySelectorAll(".nav-link").forEach((link) => {
   });
 });
 
+const el = selector => document.querySelector(selector);
+function dashboard({stats,user}) {
+  for (const [name,value] of Object.entries({total:stats.total,active:stats.active,inactive:stats.inactive,contact:stats.contacts,nav:stats.total}))
+    el("#"+name+"-count").textContent = Number(value).toLocaleString();
+  el(".user-copy strong").textContent = user;
+  document.querySelectorAll(".avatar-user,.avatar-top").forEach(a=>a.textContent=initials(user));
+  const percent = +stats.total ? Math.round(stats.active / stats.total * 100) : 0;
+  el("#pct").textContent = percent+"% active";
+  el("progress").value = percent;
+  el("#week").textContent = stats.added+" added in the last 7 days";
+  el("#latest").replaceChildren();
+  if(!suppliers.length) el("#latest").textContent = "Add your first supplier to get started.";
+  for(const item of suppliers.slice(0,5)){
+    const row=document.createElement("div");
+    const state=document.createElement("span");
+    state.textContent=item.status;
+    row.append(item.supplier_name,state);
+    el("#latest").append(row);
+  }
+}
+function view(){
+  const overview=location.hash !== "#suppliers";
+  el("#summary").hidden=!overview;
+  el(".directory-card").hidden=overview;
+  el(".stats-grid").hidden=!overview;
+  el(".breadcrumbs strong").textContent=overview?"Overview":"Suppliers";
+  el("h1").textContent=overview?"Supplier overview":"Your suppliers";
+  el(".eyebrow").textContent=overview?"WORKSPACE":"SUPPLIER DIRECTORY";
+  document.querySelectorAll("[data-nav]").forEach(a=>a.classList.toggle("active",a.hash===(overview?"#overview":"#suppliers")));
+  window.scrollTo(0,0);
+}
+el("#logout").onclick=async()=>{
+  try{await request("/api/logout",{method:"POST"});location.replace("/login.html");}
+  catch{showToast("Sign out failed. Please retry.","error");}
+};
+window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+window.addEventListener("hashchange",view);
+view();
 loadSuppliers();

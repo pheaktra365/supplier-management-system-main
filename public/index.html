@@ -43,28 +43,26 @@
             <div><strong>Need a hand?</strong><span>Keep your suppliers in sync.</span></div>
           </div>
           <div class="user-profile">
-            <div class="avatar avatar-user">JD</div>
-            <div class="user-copy"><strong>Jordan Davis</strong><span>Workspace admin</span></div>
-            <button class="icon-button profile-menu" type="button" aria-label="Profile menu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+            <div class="avatar avatar-user">A</div>
+            <div class="user-copy"><strong>Admin</strong><span>Workspace admin</span></div>
+            
           </div>
         </div>
       </aside>
       <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
 
-      <main class="main-content" id="overview">
+      <main class="main-content" id="workspace">
         <header class="topbar">
           <button class="icon-button mobile-menu" type="button" id="mobile-menu" aria-label="Open navigation"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
           <div class="breadcrumbs"><span>Workspace</span><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg><strong>Suppliers</strong></div>
           <div class="topbar-actions">
             <div class="date-display"><span class="date-dot"></span><span id="today-date"></span></div>
-            <button class="icon-button notification-button" type="button" aria-label="Notifications">
-              <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i>
-            </button>
-            <div class="avatar avatar-top">JD</div>
+            <button id="logout">Sign out</button>
+            <div class="avatar avatar-top">A</div>
           </div>
         </header>
 
-        <section class="page-content" id="suppliers">
+        <section class="page-content" id="content">
           <div class="page-heading">
             <div>
               <div class="eyebrow"><span class="eyebrow-line"></span>SUPPLIER DIRECTORY</div>
@@ -101,11 +99,17 @@
             </article>
           </div>
 
-          <section class="directory-card" aria-labelledby="directory-title">
+          <div id="summary" hidden>
+<article class="panel"><h2>Partner activity</h2><div class="big" id="pct">—</div>
+<progress max="100" value="0" aria-label="Active supplier percentage"></progress>
+<p id="week"></p><a href="#suppliers">View suppliers →</a></article>
+<article class="panel"><h2>Latest suppliers</h2><div id="latest"></div></article>
+</div>
+<section class="directory-card" aria-labelledby="directory-title">
             <div class="directory-heading">
               <div>
                 <h2 id="directory-title">All suppliers <span class="heading-count" id="result-count"></span></h2>
-                <p>Manage and keep track of your supplier relationships.</p>
+                <p>Search, filter and export the 50 most recent suppliers.</p>
               </div>
               <button class="button button-secondary export-button" type="button" id="export-csv">
                 <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>

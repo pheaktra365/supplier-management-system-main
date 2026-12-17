@@ -6,7 +6,7 @@ const getAllSuppliers = async (req, res) => {
     const suppliers = await SupplierModel.getAll();
     return sendResponse(res, 200, true, "Suppliers retrieved successfully", suppliers);
   } catch (error) {
-    return sendResponse(res, 500, false, error.message);
+    return sendResponse(res, 500, false, "Supplier database error");
   }
 };
 
@@ -18,7 +18,7 @@ const getSupplierById = async (req, res) => {
     }
     return sendResponse(res, 200, true, "Supplier retrieved successfully", supplier);
   } catch (error) {
-    return sendResponse(res, 500, false, error.message);
+    return sendResponse(res, 500, false, "Supplier database error");
   }
 };
 
@@ -35,10 +35,10 @@ const createSupplier = async (req, res) => {
     const newSupplier = await SupplierModel.create(req.body);
     return sendResponse(res, 201, true, "Supplier created successfully", newSupplier);
   } catch (error) {
-    if (error.code === "ER_DUP_ENTRY") {
+    if (error.code === "23505") {
       return sendResponse(res, 400, false, "Email already exists");
     }
-    return sendResponse(res, 500, false, error.message);
+    return sendResponse(res, 500, false, "Supplier database error");
   }
 };
 
@@ -62,10 +62,10 @@ const updateSupplier = async (req, res) => {
     const updated = await SupplierModel.getById(id);
     return sendResponse(res, 200, true, "Supplier updated successfully", updated);
   } catch (error) {
-    if (error.code === "ER_DUP_ENTRY") {
+    if (error.code === "23505") {
       return sendResponse(res, 400, false, "Email already exists");
     }
-    return sendResponse(res, 500, false, error.message);
+    return sendResponse(res, 500, false, "Supplier database error");
   }
 };
 
@@ -77,7 +77,7 @@ const deleteSupplier = async (req, res) => {
     }
     return sendResponse(res, 200, true, "Supplier deleted successfully");
   } catch (error) {
-    return sendResponse(res, 500, false, error.message);
+    return sendResponse(res, 500, false, "Supplier database error");
   }
 };
 
