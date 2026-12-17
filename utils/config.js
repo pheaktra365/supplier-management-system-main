@@ -1,12 +1,18 @@
-require("dotenv").config();
+const path = require("path");
+
+require("dotenv").config({
+  path: path.join(__dirname, "../.env.local"),
+});
 
 const config = {
-  port: process.env.PORT || 5000,
+  port: Number(process.env.PORT) || 5000,
+
   db: {
-    host: process.env.DB_HOST || "localhost",
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME || "supplier_db",
+    host: process.env.PGHOST || "127.0.0.1",
+    port: Number(process.env.PGPORT) || 5433,
+    user: process.env.PGUSER || "postgres",
+    password: process.env.PGPASSWORD,
+    database: process.env.PGDATABASE || "supplier_management",
   },
 };
 

@@ -1,29 +1,35 @@
-const mysql = require("mysql2/promise");
+const { Pool } = require("pg");
 const config = require("./config");
 
-// Keep RSA key retrieval limited to local development; remote databases should use TLS or a trusted key.
-const localDevelopmentDatabase = process.env.NODE_ENV !== "production"
-  && ["localhost", "127.0.0.1", "::1"].includes(config.db.host.toLowerCase());
-
-const pool = mysql.createPool({
-  host: config.db.host,
-  user: config.db.user,
-  password: config.db.password,
-  database: config.db.database,
-  allowPublicKeyRetrieval: localDevelopmentDatabase,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
+// PostgreSQL connection pool
+const pool = new Pool({
+  ...config.db,
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 5000,
 });
 
+// Test database connection
 const testConnection = async () => {
   try {
-    const connection = await pool.getConnection();
-    console.log("Connected to MySQL 8.0 database successfully!");
-    connection.release();
+    const result = await pool.query(
+      "SELECT current_database() AS database"
+    );
+
+    console.log("PostgreSQL connected successfully!");
+    console.log("Database:", result.rows[0].database);
+    console.log("Port:", config.db.port);
+
   } catch (error) {
-    console.error("Failed to connect to MySQL database:", error.message);
+    console.error(
+      "PostgreSQL connection failed:",
+      error.message
+    );
   }
 };
+
+pool.on("error", (error) => {
+  console.error("PostgreSQL pool error:", error.message);
+});
 
 module.exports = { pool, testConnection };
